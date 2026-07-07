@@ -1,57 +1,109 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}" class="font-bold text-lg">ISP Retail Billing</a>
-                </div>
+<nav x-data="{ open: false }" class="bg-white border-r border-primary-100 w-64 flex-shrink-0 hidden md:flex flex-col">
+    <div class="px-4 py-6">
+        <a href="{{ route('dashboard') }}" class="font-bold text-lg text-primary-700">ISP Retail Billing</a>
+    </div>
 
-                <div class="hidden space-x-6 sm:-my-px sm:ms-10 sm:flex items-center">
-                    <a href="{{ route('dashboard') }}" class="text-sm text-gray-700 hover:text-gray-900">Dashboard</a>
+    <div class="flex-1 overflow-y-auto px-2">
+        <div class="space-y-1">
+            <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Dashboard</a>
 
-                    @can('customers.view')
-                        <a href="{{ route('customers.index') }}" class="text-sm text-gray-700 hover:text-gray-900">Pelanggan</a>
-                    @endcan
+            @can('customers.view')
+                <a href="{{ route('customers.index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Pelanggan</a>
+            @endcan
 
-                    @can('packages.view')
-                        <a href="{{ route('packages.index') }}" class="text-sm text-gray-700 hover:text-gray-900">Paket</a>
-                    @endcan
+            @can('packages.view')
+                <a href="{{ route('packages.index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Paket</a>
+            @endcan
 
-                    @can('invoices.view')
-                        <a href="{{ route('invoices.index') }}" class="text-sm text-gray-700 hover:text-gray-900">Invoice</a>
-                    @endcan
+            @can('invoices.view')
+                <a href="{{ route('invoices.index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Invoice</a>
+            @endcan
 
-                    @can('payments.view')
-                        <a href="{{ route('payments.index') }}" class="text-sm text-gray-700 hover:text-gray-900">Pembayaran</a>
-                    @endcan
+            @can('payments.view')
+                <a href="{{ route('payments.index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Pembayaran</a>
+            @endcan
 
-                    @can('tickets.view')
-                        <a href="{{ route('tickets.index') }}" class="text-sm text-gray-700 hover:text-gray-900">Tiket</a>
-                    @endcan
+            @can('tickets.view')
+                <a href="{{ route('tickets.index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Tiket</a>
+            @endcan
 
-                    @can('network.view')
-                        <a href="{{ route('network.index') }}" class="text-sm text-gray-700 hover:text-gray-900">Network</a>
-                    @endcan
+            @can('network.view')
+                <a href="{{ route('network.index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Network</a>
+            @endcan
 
-                    @role('super_admin')
-                        <a href="{{ route('users.index') }}" class="text-sm text-gray-700 hover:text-gray-900">User Management</a>
-                    @endrole
+            @role('super_admin')
+                <a href="{{ route('users.index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">User Management</a>
+            @endrole
 
-                    @role('customer')
-                        <a href="{{ route('portal.dashboard') }}" class="text-sm text-gray-700 hover:text-gray-900">Portal Saya</a>
-                        <a href="{{ route('portal.invoices') }}" class="text-sm text-gray-700 hover:text-gray-900">Tagihan Saya</a>
-                        <a href="{{ route('portal.tickets') }}" class="text-sm text-gray-700 hover:text-gray-900">Tiket Saya</a>
-                    @endrole
-                </div>
-            </div>
+            @role('customer')
+                <a href="{{ route('portal.dashboard') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Portal Saya</a>
+                <a href="{{ route('portal.invoices') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Tagihan Saya</a>
+                <a href="{{ route('portal.tickets') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Tiket Saya</a>
+            @endrole
+        </div>
+    </div>
 
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <span class="text-sm text-gray-500 me-4">{{ Auth::user()->name }} ({{ Auth::user()->roles->pluck('name')->join(', ') }})</span>
+    <div class="px-4 py-4 border-t border-primary-100">
+        <div class="text-sm text-primary-700 mb-2">{{ Auth::user()->name }} ({{ Auth::user()->roles->pluck('name')->join(', ') }})</div>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="w-full text-left px-3 py-2 rounded-md text-sm font-medium text-primary-800 hover:bg-primary-50">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<!-- Mobile topbar with collapsible menu -->
+<div x-data="{ open: false }" class="md:hidden bg-white border-b border-primary-100">
+    <div class="px-4 py-3 flex items-center justify-between">
+        <a href="{{ route('dashboard') }}" class="font-bold text-lg text-primary-700">ISP Retail Billing</a>
+        <button @click="open = !open" class="px-3 py-2 rounded-md text-primary-800">Menu</button>
+    </div>
+
+    <div x-show="open" x-cloak class="px-4 pb-4">
+        <div class="space-y-1">
+            <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Dashboard</a>
+
+            @can('customers.view')
+                <a href="{{ route('customers.index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Pelanggan</a>
+            @endcan
+
+            @can('packages.view')
+                <a href="{{ route('packages.index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Paket</a>
+            @endcan
+
+            @can('invoices.view')
+                <a href="{{ route('invoices.index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Invoice</a>
+            @endcan
+
+            @can('payments.view')
+                <a href="{{ route('payments.index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Pembayaran</a>
+            @endcan
+
+            @can('tickets.view')
+                <a href="{{ route('tickets.index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Tiket</a>
+            @endcan
+
+            @can('network.view')
+                <a href="{{ route('network.index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Network</a>
+            @endcan
+
+            @role('super_admin')
+                <a href="{{ route('users.index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">User Management</a>
+            @endrole
+
+            @role('customer')
+                <a href="{{ route('portal.dashboard') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Portal Saya</a>
+                <a href="{{ route('portal.invoices') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Tagihan Saya</a>
+                <a href="{{ route('portal.tickets') }}" class="block px-3 py-2 rounded-md text-base font-medium text-primary-800 hover:bg-primary-50">Tiket Saya</a>
+            @endrole
+
+            <div class="pt-3 border-t border-primary-100">
+                <div class="text-sm text-primary-700 mb-2">{{ Auth::user()->name }} ({{ Auth::user()->roles->pluck('name')->join(', ') }})</div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="text-sm text-gray-700 hover:text-gray-900">Logout</button>
+                    <button type="submit" class="w-full text-left px-3 py-2 rounded-md text-sm font-medium text-primary-800 hover:bg-primary-50">Logout</button>
                 </form>
             </div>
         </div>
     </div>
-</nav>
+</div>
