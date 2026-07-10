@@ -1,63 +1,65 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Tiket Gangguan Saya</h2>
+        <h2 class="font-semibold text-gray-900">Tiket Gangguan Saya</h2>
     </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="space-y-6 max-w-2xl">
 
-            @if (session('success'))
-                <div class="mb-4 p-4 bg-primary-50 text-primary-800 rounded">{{ session('success') }}</div>
-            @endif
+        @if (session('success'))
+            <div class="border-2 border-[var(--good)] bg-green-50 text-green-700 text-sm px-4 py-3">{{ session('success') }}</div>
+        @endif
 
-            <div class="bg-white p-6 rounded shadow">
-                <h3 class="font-semibold mb-4">Buat Tiket Baru</h3>
-                <form action="{{ route('portal.tickets.store') }}" method="POST" class="space-y-4">
-                    @csrf
+        <div class="bg-white border-2 border-[var(--ink)] p-5 sm:p-6">
+            <div class="font-mono-tech text-[11px] uppercase tracking-wide text-gray-500 mb-4">Buat Tiket Baru</div>
+            <form action="{{ route('portal.tickets.store') }}" method="POST" class="space-y-5">
+                @csrf
 
-                    <div>
-                        <x-input-label for="subject" value="Subjek" />
-                        <x-text-input id="subject" name="subject" class="mt-1 block w-full" required />
-                        <x-input-error :messages="$errors->get('subject')" class="mt-2" />
-                    </div>
+                <div>
+                    <x-input-label for="subject" value="Subjek" />
+                    <x-text-input id="subject" name="subject" class="block w-full" required />
+                    <x-input-error :messages="$errors->get('subject')" class="mt-1.5" />
+                </div>
 
-                    <div>
-                        <x-input-label for="description" value="Deskripsi Kendala" />
-                        <textarea id="description" name="description" class="mt-1 block w-full border-gray-300 rounded" rows="4" required></textarea>
-                        <x-input-error :messages="$errors->get('description')" class="mt-2" />
-                    </div>
+                <div>
+                    <x-input-label for="description" value="Deskripsi Kendala" />
+                    <textarea id="description" name="description" rows="4" class="block w-full border-2 border-[var(--ink)] text-sm px-3 py-2 focus:outline-none focus:border-[var(--signal)]" required></textarea>
+                    <x-input-error :messages="$errors->get('description')" class="mt-1.5" />
+                </div>
 
-                    <div>
-                        <x-input-label for="priority" value="Prioritas" />
-                        <select id="priority" name="priority" class="mt-1 block w-full border-gray-300 rounded">
-                            <option value="low">Low</option>
-                            <option value="medium">Medium</option>
-                            <option value="high">High</option>
-                        </select>
-                    </div>
+                <div class="max-w-xs">
+                    <x-input-label for="priority" value="Prioritas" />
+                    <select id="priority" name="priority" class="block w-full border-2 border-[var(--ink)] text-sm px-3 py-2 focus:outline-none focus:border-[var(--signal)]">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
 
-                    <x-primary-button>Kirim Tiket</x-primary-button>
-                </form>
-            </div>
+                <x-primary-button>Kirim Tiket</x-primary-button>
+            </form>
+        </div>
 
-            <div class="bg-white shadow rounded overflow-x-auto">
+        <div class="bg-white border-2 border-[var(--ink)] overflow-hidden">
+            <div class="overflow-x-auto">
                 <table class="min-w-full text-sm">
-                    <thead class="bg-gray-100 text-left">
+                    <thead class="border-b-2 border-[var(--ink)] font-mono-tech text-[11px] uppercase tracking-wide text-gray-500">
                         <tr>
-                            <th class="p-3">Subjek</th>
-                            <th class="p-3">Prioritas</th>
-                            <th class="p-3">Status</th>
+                            <th class="p-3 text-left">Subjek</th>
+                            <th class="p-3 text-left">Prioritas</th>
+                            <th class="p-3 text-left">Status</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="divide-y divide-gray-100">
                         @forelse ($tickets as $ticket)
-                            <tr class="border-t">
-                                <td class="p-3">{{ $ticket->subject }}</td>
-                                <td class="p-3">{{ $ticket->priority }}</td>
-                                <td class="p-3">{{ $ticket->status }}</td>
+                            <tr>
+                                <td class="p-3 text-gray-900">{{ $ticket->subject }}</td>
+                                <td class="p-3"><x-badge :status="$ticket->priority" /></td>
+                                <td class="p-3"><x-badge :status="$ticket->status" /></td>
                             </tr>
                         @empty
-                            <tr><td class="p-3" colspan="3">Belum ada tiket.</td></tr>
+                            <tr>
+                                <td colspan="3" class="p-6 text-center text-gray-400">Belum ada tiket.</td>
+                            </tr>
                         @endforelse
                     </tbody>
                 </table>

@@ -1,50 +1,58 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Invoice</h2>
+        <h2 class="font-semibold text-gray-900">Invoice</h2>
     </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="space-y-4">
 
-            @if (session('success'))
-                <div class="mb-4 p-4 bg-primary-50 text-primary-800 rounded">{{ session('success') }}</div>
-            @endif
+        @if (session('success'))
+            <div class="border-2 border-[var(--good)] bg-green-50 text-green-700 text-sm px-4 py-3">{{ session('success') }}</div>
+        @endif
 
-            <a href="{{ route('invoices.create') }}" class="inline-block mb-4 px-4 py-2 bg-gray-800 text-white rounded">+ Buat Invoice</a>
+        <div class="flex justify-end">
+            <a href="{{ route('invoices.create') }}" class="inline-flex items-center px-4 py-2 border-2 border-[var(--ink)] bg-[var(--ink)] text-white text-sm font-medium hard-shadow-sm hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-0 active:translate-y-0 active:shadow-none transition">
+                Buat Invoice
+            </a>
+        </div>
 
-            <div class="bg-white shadow rounded overflow-x-auto">
+        <div class="bg-white border-2 border-[var(--ink)] overflow-hidden">
+            <div class="overflow-x-auto">
                 <table class="min-w-full text-sm">
-                    <thead class="bg-gray-100 text-left">
+                    <thead class="border-b-2 border-[var(--ink)] font-mono-tech text-[11px] uppercase tracking-wide text-gray-500">
                         <tr>
-                            <th class="p-3">No. Invoice</th>
-                            <th class="p-3">Pelanggan</th>
-                            <th class="p-3">Periode</th>
-                            <th class="p-3">Jumlah</th>
-                            <th class="p-3">Jatuh Tempo</th>
-                            <th class="p-3">Status</th>
-                            <th class="p-3">Aksi</th>
+                            <th class="p-3 text-left">No. Invoice</th>
+                            <th class="p-3 text-left">Pelanggan</th>
+                            <th class="p-3 text-left hidden sm:table-cell">Periode</th>
+                            <th class="p-3 text-left">Jumlah</th>
+                            <th class="p-3 text-left hidden md:table-cell">Jatuh Tempo</th>
+                            <th class="p-3 text-left">Status</th>
+                            <th class="p-3 text-right">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        @foreach ($invoices as $invoice)
-                            <tr class="border-t">
-                                <td class="p-3">{{ $invoice->invoice_number }}</td>
+                    <tbody class="divide-y divide-gray-100">
+                        @forelse ($invoices as $invoice)
+                            <tr class="hover:bg-[var(--paper)]">
+                                <td class="p-3 font-medium text-gray-900 whitespace-nowrap">{{ $invoice->invoice_number }}</td>
                                 <td class="p-3">{{ $invoice->customer->name ?? '-' }}</td>
-                                <td class="p-3">{{ $invoice->billing_period }}</td>
-                                <td class="p-3">Rp {{ number_format($invoice->amount, 0, ',', '.') }}</td>
-                                <td class="p-3">{{ $invoice->due_date }}</td>
-                                <td class="p-3">{{ $invoice->status }}</td>
-                                <td class="p-3 space-x-2">
-                                    <a href="{{ route('invoices.show', $invoice) }}" class="text-gray-700">Detail</a>
-                                    <a href="{{ route('invoices.edit', $invoice) }}" class="text-blue-600">Edit</a>
+                                <td class="p-3 hidden sm:table-cell text-gray-500">{{ $invoice->billing_period }}</td>
+                                <td class="p-3 whitespace-nowrap">Rp {{ number_format($invoice->amount, 0, ',', '.') }}</td>
+                                <td class="p-3 hidden md:table-cell text-gray-500">{{ $invoice->due_date }}</td>
+                                <td class="p-3"><x-badge :status="$invoice->status" /></td>
+                                <td class="p-3 text-right whitespace-nowrap">
+                                    <a href="{{ route('invoices.show', $invoice) }}" class="text-gray-600 hover:text-gray-900 font-medium">Detail</a>
+                                    <a href="{{ route('invoices.edit', $invoice) }}" class="ml-3 text-gray-600 hover:text-gray-900 font-medium">Edit</a>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="7" class="p-6 text-center text-gray-400">Belum ada invoice.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
-
-            <div class="mt-4">{{ $invoices->links() }}</div>
         </div>
+
+        {{ $invoices->links() }}
     </div>
 </x-app-layout>

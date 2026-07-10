@@ -1,45 +1,53 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Tiket Support</h2>
+        <h2 class="font-semibold text-gray-900">Tiket Support</h2>
     </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="p-4 sm:p-6 lg:p-8 space-y-4">
 
-            @if (session('success'))
-                <div class="mb-4 p-4 bg-primary-50 text-primary-800 rounded">{{ session('success') }}</div>
-            @endif
+        @if (session('success'))
+            <div class="rounded-md bg-emerald-50 text-emerald-700 text-sm px-4 py-3">{{ session('success') }}</div>
+        @endif
 
-            <a href="{{ route('tickets.create') }}" class="inline-block mb-4 px-4 py-2 bg-gray-800 text-white rounded">+ Buat Tiket</a>
+        <div class="flex justify-end">
+            <a href="{{ route('tickets.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-900 text-white text-sm rounded-md hover:bg-gray-700">
+                Buat Tiket
+            </a>
+        </div>
 
-            <div class="bg-white shadow rounded overflow-x-auto">
+        <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div class="overflow-x-auto">
                 <table class="min-w-full text-sm">
-                    <thead class="bg-gray-100 text-left">
+                    <thead class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
                         <tr>
-                            <th class="p-3">Pelanggan</th>
-                            <th class="p-3">Subjek</th>
-                            <th class="p-3">Prioritas</th>
-                            <th class="p-3">Status</th>
-                            <th class="p-3">Aksi</th>
+                            <th class="p-3 text-left">Pelanggan</th>
+                            <th class="p-3 text-left">Subjek</th>
+                            <th class="p-3 text-left">Prioritas</th>
+                            <th class="p-3 text-left">Status</th>
+                            <th class="p-3 text-right">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        @foreach ($tickets as $ticket)
-                            <tr class="border-t">
+                    <tbody class="divide-y divide-gray-100">
+                        @forelse ($tickets as $ticket)
+                            <tr class="hover:bg-gray-50">
                                 <td class="p-3">{{ $ticket->customer->name ?? '-' }}</td>
-                                <td class="p-3">{{ $ticket->subject }}</td>
-                                <td class="p-3">{{ $ticket->priority }}</td>
-                                <td class="p-3">{{ $ticket->status }}</td>
-                                <td class="p-3">
-                                    <a href="{{ route('tickets.edit', $ticket) }}" class="text-blue-600">Update</a>
+                                <td class="p-3 text-gray-900 font-medium">{{ $ticket->subject }}</td>
+                                <td class="p-3"><x-badge :status="$ticket->priority" /></td>
+                                <td class="p-3"><x-badge :status="$ticket->status" /></td>
+                                <td class="p-3 text-right">
+                                    <a href="{{ route('tickets.edit', $ticket) }}" class="text-gray-600 hover:text-gray-900">Update</a>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="5" class="p-6 text-center text-gray-400">Belum ada tiket.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
-
-            <div class="mt-4">{{ $tickets->links() }}</div>
         </div>
+
+        {{ $tickets->links() }}
     </div>
 </x-app-layout>

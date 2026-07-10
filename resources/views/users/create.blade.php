@@ -1,11 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Tambah User</h2>
+        <h2 class="font-semibold text-gray-900">Tambah User</h2>
     </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
-            <form action="{{ route('users.store') }}" method="POST" class="bg-white p-6 rounded shadow space-y-4">
+    <div class="p-4 sm:p-6 lg:p-8">
+        <div class="max-w-2xl bg-white rounded-lg border border-gray-200 p-6">
+            <form action="{{ route('users.store') }}" method="POST" class="space-y-5">
                 @csrf
 
                 <div>
@@ -26,9 +26,9 @@
                     <x-input-error :messages="$errors->get('password')" class="mt-2" />
                 </div>
 
-                <div>
+                <div class="max-w-xs">
                     <x-input-label for="role" value="Role" />
-                    <select id="role" name="role" class="mt-1 block w-full border-gray-300 rounded" required>
+                    <select id="role" name="role" class="mt-1 block w-full rounded-md border-gray-300 text-sm" required>
                         <option value="">-- Pilih Role --</option>
                         @foreach ($roles as $role)
                             <option value="{{ $role->name }}">{{ $role->name }}</option>
@@ -37,7 +37,10 @@
                     <x-input-error :messages="$errors->get('role')" class="mt-2" />
                 </div>
 
-                <x-primary-button>Simpan</x-primary-button>
+                <div class="flex items-center gap-3 pt-2">
+                    <x-primary-button>Simpan</x-primary-button>
+                    <a href="{{ route('users.index') }}" class="text-sm text-gray-500 hover:text-gray-800">Batal</a>
+                </div>
             </form>
         </div>
     </div>
