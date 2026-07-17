@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Radreply extends Model
 {
@@ -16,4 +17,9 @@ class Radreply extends Model
         'op',
         'value',
     ];
+
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(CustomerService::class, 'username', 'username');
+    }
 }

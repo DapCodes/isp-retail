@@ -15,6 +15,7 @@ return new class extends Migration
             $table->unsignedInteger('upload_speed');
             $table->decimal('price', 12, 2);
             $table->string('radius_profile')->nullable();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

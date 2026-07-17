@@ -40,11 +40,41 @@
             <p class="font-mono-tech px-3 text-[10px] uppercase tracking-wider text-gray-400 mb-1.5">Operasional</p>
 
             @can('customers.view')
-                <a href="{{ route('customers.index') }}" class="{{ $link(request()->routeIs('customers.*')) }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="{{ $iconClass(request()->routeIs('customers.*')) }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                <div x-data="{ open: {{ request()->routeIs('customers.*') ? 'true' : 'false' }} }" class="space-y-1">
+                    <button @click="open = !open" class="w-full text-left {{ request()->routeIs('customers.*') ? 'group flex items-center justify-between pl-3 pr-2.5 py-2 border-2 border-[var(--line)] bg-[var(--signal)] text-white font-medium hard-shadow-sm' : 'group flex items-center justify-between pl-3 pr-2.5 py-2 border-2 border-transparent text-gray-600 hover:border-[var(--line)] hover:bg-[var(--paper)] hover:text-[var(--ink)] transition-colors' }}">
+                        <div class="flex items-center gap-2.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="{{ $iconClass(request()->routeIs('customers.*')) }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                            </svg>
+                            <span class="text-sm">Pelanggan</span>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform duration-200" :class="open ? 'rotate-90' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                    <div x-show="open" x-cloak class="pl-7 space-y-1.5 pt-1 border-l-2 border-[var(--line)]/15 ml-5 mt-1">
+                        <a href="{{ route('customers.index') }}" class="block text-xs py-1 {{ request()->routeIs('customers.index') ? 'text-[var(--signal)] font-semibold' : 'text-gray-500 hover:text-[var(--ink)]' }}">
+                            &bull; Data Customer
+                        </a>
+                        <a href="{{ route('customers.activation') }}" class="block text-xs py-1 {{ request()->routeIs('customers.activation') ? 'text-[var(--signal)] font-semibold' : 'text-gray-500 hover:text-[var(--ink)]' }}">
+                            &bull; Aktivasi Customer
+                        </a>
+                        <a href="{{ route('customers.suspend') }}" class="block text-xs py-1 {{ request()->routeIs('customers.suspend') ? 'text-[var(--signal)] font-semibold' : 'text-gray-500 hover:text-[var(--ink)]' }}">
+                            &bull; Suspend Customer
+                        </a>
+                        <a href="{{ route('customers.terminate') }}" class="block text-xs py-1 {{ request()->routeIs('customers.terminate') ? 'text-[var(--signal)] font-semibold' : 'text-gray-500 hover:text-[var(--ink)]' }}">
+                            &bull; Terminasi Customer
+                        </a>
+                    </div>
+                </div>
+            @endcan
+
+            @can('customers.view')
+                <a href="{{ route('services.index') }}" class="{{ $link(request()->routeIs('services.*')) }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="{{ $iconClass(request()->routeIs('services.*')) }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3V7.5a3 3 0 013-3h13.5a3 3 0 013 3v3.75a3 3 0 01-3 3zm-.75 3h15a.75.75 0 01.75.75v.75a.75.75 0 01-.75.75H4.5a.75.75 0 01-.75-.75v-.75a.75.75 0 01.75-.75z" />
                     </svg>
-                    <span class="text-sm">Pelanggan</span>
+                    <span class="text-sm">Layanan Internet</span>
                 </a>
             @endcan
 
@@ -57,23 +87,41 @@
                 </a>
             @endcan
 
-            @can('invoices.view')
-                <a href="{{ route('invoices.index') }}" class="{{ $link(request()->routeIs('invoices.*')) }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="{{ $iconClass(request()->routeIs('invoices.*')) }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-                    </svg>
-                    <span class="text-sm">Invoice</span>
-                </a>
-            @endcan
-
-            @can('payments.view')
-                <a href="{{ route('payments.index') }}" class="{{ $link(request()->routeIs('payments.*')) }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="{{ $iconClass(request()->routeIs('payments.*')) }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a1.5 1.5 0 001.5-1.5V6.75a1.5 1.5 0 00-1.5-1.5h-15a1.5 1.5 0 00-1.5 1.5v10.5a1.5 1.5 0 001.5 1.5z" />
-                    </svg>
-                    <span class="text-sm">Pembayaran</span>
-                </a>
-            @endcan
+            @canany(['invoices.view', 'payments.view'])
+                <div x-data="{ open: {{ request()->routeIs('invoices.*') || request()->routeIs('payments.*') ? 'true' : 'false' }} }" class="space-y-1">
+                    <button @click="open = !open" class="w-full text-left {{ request()->routeIs('invoices.*') || request()->routeIs('payments.*') ? 'group flex items-center justify-between pl-3 pr-2.5 py-2 border-2 border-[var(--line)] bg-[var(--signal)] text-white font-medium hard-shadow-sm' : 'group flex items-center justify-between pl-3 pr-2.5 py-2 border-2 border-transparent text-gray-600 hover:border-[var(--line)] hover:bg-[var(--paper)] hover:text-[var(--ink)] transition-colors' }}">
+                        <div class="flex items-center gap-2.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="{{ $iconClass(request()->routeIs('invoices.*') || request()->routeIs('payments.*')) }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.214-.145A3.75 3.75 0 0112.4 12c1.782 0 3.2 1.417 3.2 3.182 0 1.765-1.418 3.182-3.2 3.182a3.72 3.72 0 01-2.006-.583m-3-12.818L6.4 6c-1.782 0-3.2 1.417-3.2 3.182 0 1.765 1.418 3.182 3.2 3.182a3.72 3.72 0 002.006-.583m3-11.236A18.91 18.91 0 0012 3c1.78 0 3.44.256 5 .732M12 3v18M3 9a9 9 0 019-9m0 0a9 9 0 019 9" />
+                            </svg>
+                            <span class="text-sm">Billing</span>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform duration-200" :class="open ? 'rotate-90' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                    <div x-show="open" x-cloak class="pl-7 space-y-1.5 pt-1 border-l-2 border-[var(--line)]/15 ml-5 mt-1">
+                        @can('invoices.view')
+                            <a href="{{ route('invoices.index') }}" class="block text-xs py-1 {{ request()->routeIs('invoices.index') ? 'text-[var(--signal)] font-semibold' : 'text-gray-500 hover:text-[var(--ink)]' }}">
+                                &bull; Invoice
+                            </a>
+                        @endcan
+                        @can('payments.view')
+                            <a href="{{ route('payments.index') }}" class="block text-xs py-1 {{ request()->routeIs('payments.index') ? 'text-[var(--signal)] font-semibold' : 'text-gray-500 hover:text-[var(--ink)]' }}">
+                                &bull; Payment
+                            </a>
+                        @endcan
+                        @can('invoices.view')
+                            <a href="{{ route('invoices.reminder') }}" class="block text-xs py-1 {{ request()->routeIs('invoices.reminder') ? 'text-[var(--signal)] font-semibold' : 'text-gray-500 hover:text-[var(--ink)]' }}">
+                                &bull; Reminder
+                            </a>
+                            <a href="{{ route('invoices.overdue') }}" class="block text-xs py-1 {{ request()->routeIs('invoices.overdue') ? 'text-[var(--signal)] font-semibold' : 'text-gray-500 hover:text-[var(--ink)]' }}">
+                                &bull; Overdue
+                            </a>
+                        @endcan
+                    </div>
+                </div>
+            @endcanany
 
             @can('tickets.view')
                 <a href="{{ route('tickets.index') }}" class="{{ $link(request()->routeIs('tickets.*')) }}">
@@ -91,6 +139,39 @@
                     </svg>
                     <span class="text-sm">Network</span>
                 </a>
+            @endcan
+
+            @can('network.view')
+                <div x-data="{ open: {{ request()->routeIs('radius.*') ? 'true' : 'false' }} }" class="space-y-1">
+                    <button @click="open = !open" class="w-full text-left {{ request()->routeIs('radius.*') ? 'group flex items-center justify-between pl-3 pr-2.5 py-2 border-2 border-[var(--line)] bg-[var(--signal)] text-white font-medium hard-shadow-sm' : 'group flex items-center justify-between pl-3 pr-2.5 py-2 border-2 border-transparent text-gray-600 hover:border-[var(--line)] hover:bg-[var(--paper)] hover:text-[var(--ink)] transition-colors' }}">
+                        <div class="flex items-center gap-2.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="{{ $iconClass(request()->routeIs('radius.*')) }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-.778.099-1.533.284-2.253" />
+                            </svg>
+                            <span class="text-sm">Radius & PPPoE</span>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform duration-200" :class="open ? 'rotate-90' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                    <div x-show="open" x-cloak class="pl-7 space-y-1.5 pt-1 border-l-2 border-[var(--line)]/15 ml-5 mt-1">
+                        <a href="{{ route('radius.accounts') }}" class="block text-xs py-1 {{ request()->routeIs('radius.accounts') ? 'text-[var(--signal)] font-semibold' : 'text-gray-500 hover:text-[var(--ink)]' }}">
+                            &bull; PPPoE Accounts
+                        </a>
+                        <a href="{{ route('radius.sessions') }}" class="block text-xs py-1 {{ request()->routeIs('radius.sessions') ? 'text-[var(--signal)] font-semibold' : 'text-gray-500 hover:text-[var(--ink)]' }}">
+                            &bull; Active Sessions
+                        </a>
+                        <a href="{{ route('radius.logs') }}" class="block text-xs py-1 {{ request()->routeIs('radius.logs') ? 'text-[var(--signal)] font-semibold' : 'text-gray-500 hover:text-[var(--ink)]' }}">
+                            &bull; Authentication Logs
+                        </a>
+                        <a href="{{ route('radius.history') }}" class="block text-xs py-1 {{ request()->routeIs('radius.history') ? 'text-[var(--signal)] font-semibold' : 'text-gray-500 hover:text-[var(--ink)]' }}">
+                            &bull; Usage History
+                        </a>
+                        <a href="{{ route('radius.profiles') }}" class="block text-xs py-1 {{ request()->routeIs('radius.profiles') ? 'text-[var(--signal)] font-semibold' : 'text-gray-500 hover:text-[var(--ink)]' }}">
+                            &bull; Profiles
+                        </a>
+                    </div>
+                </div>
             @endcan
         </div>
     @endcanany

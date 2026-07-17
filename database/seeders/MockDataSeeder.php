@@ -14,6 +14,9 @@ use App\Models\Radacct;
 use App\Models\Radcheck;
 use App\Models\Radpostauth;
 use App\Models\Radreply;
+use App\Models\Radusergroup;
+use App\Models\Radgroupcheck;
+use App\Models\Radgroupreply;
 use App\Models\TicketSupport;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -274,53 +277,294 @@ class MockDataSeeder extends Seeder
         }
     }
 
-    private function seedRadius(array $services): void
-    {
-        foreach ($services as $service) {
-            $package = InternetPackage::find($service->package_id);
+private function seedRadius(array $services): void
+{
+    // Seed group checks and replies for all internet package profiles
+    $packages = InternetPackage::all();
 
-            Radcheck::firstOrCreate(
-                ['username' => $service->username, 'attribute' => 'Cleartext-Password'],
-                ['op' => '==', 'value' => $service->password]
-            );
+    foreach ($packages as $package) {
+        if (!$package->radius_profile) {
+            continue;
+        }
 
-            Radreply::firstOrCreate(
-                ['username' => $service->username, 'attribute' => 'Mikrotik-Rate-Limit'],
-                ['op' => '=', 'value' => $package->download_speed.'M/'.$package->upload_speed.'M']
-            );
+        // Limit simultaneous login
+        Radgroupcheck::firstOrCreate(
+            [
+                'groupname' => $package->radius_profile,
+                'attribute' => 'Simultaneous-Use',
+            ],
+            [
+                'op' => ':=',
+                'value' => '1',
+            ]
+        );
 
-            if ($service->service_status !== 'active') {
-                continue;
-            }
+        // MikroTik bandwidth profile
+        Radgroupreply::firstOrCreate(
+            [
+                'groupname' => $package->radius_profile,
+                'attribute' => 'Mikrotik-Rate-Limit',
+            ],
+            [
+                'op' => ':=',
+                'value' => $package->download_speed . 'M/' . $package->upload_speed . 'M',
+            ]
+        );
+    }
 
-            foreach (range(1, fake()->numberBetween(2, 5)) as $ignored) {
-                $start = fake()->dateTimeBetween('-1 month', '-1 day');
-                $stop = (clone $start)->modify('+'.fake()->numberBetween(30, 480).' minutes');
 
-                Radacct::create([
-                    'acctsessionid' => Str::random(16),
-                    'acctuniqueid' => Str::random(20),
-                    'username' => $service->username,
-                    'nasipaddress' => '10.10.'.fake()->numberBetween(0, 255).'.'.fake()->numberBetween(1, 254),
-                    'nasportid' => (string) fake()->numberBetween(1, 48),
-                    'acctstarttime' => $start,
-                    'acctupdatetime' => $stop,
-                    'acctstoptime' => $stop,
-                    'acctsessiontime' => $stop->getTimestamp() - $start->getTimestamp(),
-                    'acctinputoctets' => fake()->numberBetween(1_000_000, 500_000_000),
-                    'acctoutputoctets' => fake()->numberBetween(1_000_000, 500_000_000),
-                    'calledstationid' => 'NAS-01',
-                    'callingstationid' => $service->username,
-                    'acctterminatecause' => fake()->randomElement(['User-Request', 'Idle-Timeout', 'NAS-Reboot']),
-                    'framedipaddress' => '172.16.'.fake()->numberBetween(0, 255).'.'.fake()->numberBetween(1, 254),
-                ]);
-            }
+    foreach ($services as $service) {
 
-            Radpostauth::create([
+        $package = InternetPackage::find($service->package_id);
+
+        if (!$package) {
+            continue;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | RADCHECK
+        |--------------------------------------------------------------------------
+        | Password authentication
+        | FreeRADIUS expects := not ==
+        |
+        */
+        Radcheck::firstOrCreate(
+            [
                 'username' => $service->username,
-                'reply' => 'Access-Accept',
-                'authdate' => fake()->dateTimeBetween('-1 month', 'now'),
+                'attribute' => 'Cleartext-Password',
+            ],
+            [
+                'op' => ':=',
+                'value' => $service->password,
+            ]
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | RADREPLY
+        |--------------------------------------------------------------------------
+        | User specific reply attribute
+        |--------------------------------------------------------------------------
+        */
+        Radreply::firstOrCreate(
+            [
+                'username' => $service->username,
+                'attribute' => 'Mikrotik-Rate-Limit',
+            ],
+            [
+                'op' => ':=',
+                'value' => $package->download_speed . 'M/' . $package->upload_speed . 'M',
+            ]
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | RADUSERGROUP
+        |--------------------------------------------------------------------------
+        | Attach user to package profile
+        |--------------------------------------------------------------------------
+        */
+        if ($package->radius_profile) {
+
+            Radusergroup::firstOrCreate(
+                [
+                    'username' => $service->username,
+                    'groupname' => $package->radius_profile,
+                ],
+                [
+                    'priority' => 1,
+                ]
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Only generate accounting for active users
+        |--------------------------------------------------------------------------
+        */
+        if ($service->service_status !== 'active') {
+            continue;
+        }
+
+
+        foreach (range(1, fake()->numberBetween(2, 5)) as $ignored) {
+
+            $start = fake()->dateTimeBetween('-1 month', '-1 day');
+
+            $stop = (clone $start)
+                ->modify('+' . fake()->numberBetween(30, 480) . ' minutes');
+
+
+            Radacct::create([
+                'acctsessionid' => Str::random(16),
+                'acctuniqueid' => Str::random(20),
+                'username' => $service->username,
+
+                'nasipaddress' => '10.10.' .
+                    fake()->numberBetween(0,255) . '.' .
+                    fake()->numberBetween(1,254),
+
+                'nasportid' => fake()->numberBetween(1,48),
+
+                'acctstarttime' => $start,
+                'acctupdatetime' => $stop,
+                'acctstoptime' => $stop,
+
+                'acctsessiontime' =>
+                    $stop->getTimestamp() -
+                    $start->getTimestamp(),
+
+                'acctinputoctets' =>
+                    fake()->numberBetween(1000000,500000000),
+
+                'acctoutputoctets' =>
+                    fake()->numberBetween(1000000,500000000),
+
+                'calledstationid' => 'NAS-01',
+                'callingstationid' => $service->username,
+
+                'acctterminatecause' =>
+                    fake()->randomElement([
+                        'User-Request',
+                        'Idle-Timeout',
+                        'NAS-Reboot'
+                    ]),
+
+                'framedipaddress' =>
+                    '172.16.' .
+                    fake()->numberBetween(0,255) .
+                    '.' .
+                    fake()->numberBetween(1,254),
+
+                'realm' => 'isp.test',
+                'nasporttype' => 'Ethernet',
+                'acctauthentic' => 'RADIUS',
+
+                'connectinfo_start' =>
+                    $package->download_speed.'Mbps',
+
+                'connectinfo_stop' =>
+                    $package->download_speed.'Mbps',
+
+                'servicetype' => 'Framed-User',
+                'framedprotocol' => 'PPPoE',
+
+                'framedipv6address' =>
+                    '2001:db8::' . fake()->numberBetween(1,999),
+
+                'framedipv6prefix' =>
+                    '2001:db8:abc::/64',
+
+                'framedinterfaceid' =>
+                    '0000:0000:0000:0001',
+
+                'delegatedipv6prefix' =>
+                    '2001:db8:def::/56',
             ]);
         }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Active session simulation
+        |--------------------------------------------------------------------------
+        */
+        if (fake()->boolean(60)) {
+
+            $start = fake()->dateTimeBetween('-6 hours','now');
+
+
+            Radacct::create([
+                'acctsessionid' => Str::random(16),
+                'acctuniqueid' => Str::random(20),
+
+                'username' => $service->username,
+
+                'nasipaddress' =>
+                    '10.10.' .
+                    fake()->numberBetween(0,255) .
+                    '.' .
+                    fake()->numberBetween(1,254),
+
+                'nasportid' => fake()->numberBetween(1,48),
+
+                'acctstarttime' => $start,
+                'acctupdatetime' => now(),
+
+                'acctstoptime' => null,
+
+                'acctsessiontime' =>
+                    now()->getTimestamp() -
+                    $start->getTimestamp(),
+
+                'acctinputoctets' =>
+                    fake()->numberBetween(5000000,2000000000),
+
+                'acctoutputoctets' =>
+                    fake()->numberBetween(5000000,3000000000),
+
+                'calledstationid' => 'NAS-01',
+
+                'callingstationid' =>
+                    $service->username,
+
+                'acctterminatecause' => '',
+
+                'framedipaddress' =>
+                    '172.16.' .
+                    fake()->numberBetween(0,255) .
+                    '.' .
+                    fake()->numberBetween(1,254),
+
+                'realm' => 'isp.test',
+                'nasporttype' => 'Ethernet',
+                'acctauthentic' => 'RADIUS',
+
+                'connectinfo_start' =>
+                    $package->download_speed.'Mbps',
+
+                'connectinfo_stop' => '',
+
+                'servicetype' => 'Framed-User',
+                'framedprotocol' => 'PPPoE',
+
+                'framedipv6address' =>
+                    '2001:db8::' . fake()->numberBetween(1,999),
+
+                'framedipv6prefix' =>
+                    '2001:db8:abc::/64',
+
+                'framedinterfaceid' =>
+                    '0000:0000:0000:0001',
+
+                'delegatedipv6prefix' =>
+                    '2001:db8:def::/56',
+            ]);
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Authentication log
+        |--------------------------------------------------------------------------
+        */
+        Radpostauth::create([
+            'username' => $service->username,
+            'pass' => $service->password,
+
+            'reply' =>
+                $service->service_status === 'active'
+                    ? 'Access-Accept'
+                    : 'Access-Reject',
+
+            'authdate' =>
+                fake()->dateTimeBetween('-1 month','now'),
+        ]);
     }
+}
 }

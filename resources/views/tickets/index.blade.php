@@ -3,22 +3,22 @@
         <h2 class="font-semibold text-gray-900">Tiket Support</h2>
     </x-slot>
 
-    <div class="p-4 sm:p-6 lg:p-8 space-y-4">
+    <div class="space-y-4">
 
         @if (session('success'))
-            <div class="rounded-md bg-emerald-50 text-emerald-700 text-sm px-4 py-3">{{ session('success') }}</div>
+            <div class="border-2 border-[var(--good)] bg-green-50 text-green-700 text-sm px-4 py-3">{{ session('success') }}</div>
         @endif
 
         <div class="flex justify-end">
-            <a href="{{ route('tickets.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-900 text-white text-sm rounded-md hover:bg-gray-700">
+            <a href="{{ route('tickets.create') }}" class="inline-flex items-center px-4 py-2 border-2 border-[var(--ink)] bg-[var(--ink)] text-white text-sm font-medium hard-shadow-sm hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-0 active:translate-y-0 active:shadow-none transition">
                 Buat Tiket
             </a>
         </div>
 
-        <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div class="bg-white border-2 border-[var(--ink)] overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="min-w-full text-sm">
-                    <thead class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
+                    <thead class="border-b-2 border-[var(--ink)] font-mono-tech text-[11px] uppercase tracking-wide text-gray-500">
                         <tr>
                             <th class="p-3 text-left">Pelanggan</th>
                             <th class="p-3 text-left">Subjek</th>
@@ -29,13 +29,13 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($tickets as $ticket)
-                            <tr class="hover:bg-gray-50">
+                            <tr class="hover:bg-[var(--paper)]">
                                 <td class="p-3">{{ $ticket->customer->name ?? '-' }}</td>
                                 <td class="p-3 text-gray-900 font-medium">{{ $ticket->subject }}</td>
                                 <td class="p-3"><x-badge :status="$ticket->priority" /></td>
                                 <td class="p-3"><x-badge :status="$ticket->status" /></td>
-                                <td class="p-3 text-right">
-                                    <a href="{{ route('tickets.edit', $ticket) }}" class="text-gray-600 hover:text-gray-900">Update</a>
+                                <td class="p-3 text-right whitespace-nowrap">
+                                    <a href="{{ route('tickets.edit', $ticket) }}" class="text-gray-600 hover:text-gray-900 font-medium">Update</a>
                                 </td>
                             </tr>
                         @empty

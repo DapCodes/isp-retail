@@ -32,14 +32,19 @@
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($invoices as $invoice)
                             <tr class="hover:bg-[var(--paper)]">
-                                <td class="p-3 font-medium text-gray-900 whitespace-nowrap">{{ $invoice->invoice_number }}</td>
+                                <td class="p-3 font-medium text-[var(--signal)] whitespace-nowrap">
+                                    <a href="{{ route('invoices.show', $invoice) }}" class="underline hover:text-blue-800">{{ $invoice->invoice_number }}</a>
+                                </td>
                                 <td class="p-3">{{ $invoice->customer->name ?? '-' }}</td>
                                 <td class="p-3 hidden sm:table-cell text-gray-500">{{ $invoice->billing_period }}</td>
                                 <td class="p-3 whitespace-nowrap">Rp {{ number_format($invoice->amount, 0, ',', '.') }}</td>
-                                <td class="p-3 hidden md:table-cell text-gray-500">{{ $invoice->due_date }}</td>
+                                <td class="p-3 hidden md:table-cell text-gray-500">{{ $invoice->due_date ? $invoice->due_date->format('d M Y') : '-' }}</td>
                                 <td class="p-3"><x-badge :status="$invoice->status" /></td>
                                 <td class="p-3 text-right whitespace-nowrap">
-                                    <a href="{{ route('invoices.show', $invoice) }}" class="text-gray-600 hover:text-gray-900 font-medium">Detail</a>
+                                    <a href="{{ route('invoices.show', $invoice) }}" class="text-[var(--signal)] hover:text-blue-800 font-medium">Detail</a>
+                                    @if (in_array($invoice->status, ['unpaid', 'overdue']))
+                                        <a href="{{ route('invoices.show', $invoice) }}" class="ml-3 text-[var(--good)] hover:text-green-700 font-semibold">Bayar</a>
+                                    @endif
                                     <a href="{{ route('invoices.edit', $invoice) }}" class="ml-3 text-gray-600 hover:text-gray-900 font-medium">Edit</a>
                                 </td>
                             </tr>

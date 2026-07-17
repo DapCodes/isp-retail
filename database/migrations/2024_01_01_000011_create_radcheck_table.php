@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('username')->default('');
             $table->string('attribute')->default('');
-            $table->string('op', 2)->default('==');
+            $table->char('op', 2)->default('==');
             $table->string('value')->default('');
             $table->index('username');
         });

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Radpostauth extends Model
 {
@@ -13,7 +14,20 @@ class Radpostauth extends Model
 
     protected $fillable = [
         'username',
+        'pass',
         'reply',
         'authdate',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'authdate' => 'datetime',
+        ];
+    }
+
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(CustomerService::class, 'username', 'username');
+    }
 }

@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('radpostauth', function (Blueprint $table) {
             $table->id();
             $table->string('username');
+            $table->string('pass')->default('');
             $table->string('reply');
             $table->timestamp('authdate')->useCurrent();
         });

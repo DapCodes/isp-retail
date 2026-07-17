@@ -25,6 +25,17 @@ return new class extends Migration
             $table->string('callingstationid')->nullable();
             $table->string('acctterminatecause')->nullable();
             $table->string('framedipaddress')->nullable();
+            $table->string('realm', 64)->nullable();
+            $table->string('nasporttype', 64)->nullable();
+            $table->string('acctauthentic', 64)->nullable();
+            $table->string('connectinfo_start', 128)->nullable();
+            $table->string('connectinfo_stop', 128)->nullable();
+            $table->string('servicetype', 32)->nullable();
+            $table->string('framedprotocol', 32)->nullable();
+            $table->string('framedipv6address', 45)->nullable();
+            $table->string('framedipv6prefix', 45)->nullable();
+            $table->string('framedinterfaceid', 45)->nullable();
+            $table->string('delegatedipv6prefix', 45)->nullable();
             $table->index('username');
             $table->index('acctuniqueid');
         });

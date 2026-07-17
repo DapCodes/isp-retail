@@ -10,13 +10,14 @@ return new class extends Migration
     {
         Schema::create('customer_services', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('customer_id')->constrained('customers')->cascadeOnDelete();
-            $table->foreignId('package_id')->constrained('internet_packages')->cascadeOnDelete();
+            $table->foreignId('customer_id')->constrained('customers');
+            $table->foreignId('package_id')->constrained('internet_packages');
             $table->string('username')->unique();
             $table->string('password');
             $table->enum('service_status', ['active', 'suspended', 'terminated'])->default('active');
             $table->date('start_date');
             $table->date('due_date')->nullable();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

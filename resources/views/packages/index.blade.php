@@ -31,12 +31,17 @@
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($packages as $package)
                             <tr class="hover:bg-[var(--paper)]">
-                                <td class="p-3 font-medium text-gray-900">{{ $package->package_name }}</td>
+                                <td class="p-3 font-medium text-[var(--signal)]">
+                                    <a href="{{ route('packages.show', $package) }}" class="underline hover:text-blue-800">
+                                        {{ $package->package_name }}
+                                    </a>
+                                </td>
                                 <td class="p-3 whitespace-nowrap">{{ $package->download_speed }} Mbps</td>
                                 <td class="p-3 whitespace-nowrap">{{ $package->upload_speed }} Mbps</td>
                                 <td class="p-3 whitespace-nowrap">Rp {{ number_format($package->price, 0, ',', '.') }}</td>
                                 <td class="p-3 hidden md:table-cell text-gray-500">{{ $package->radius_profile }}</td>
                                 <td class="p-3 text-right whitespace-nowrap">
+                                    <a href="{{ route('packages.show', $package) }}" class="text-[var(--signal)] hover:text-blue-800 font-medium mr-3">Detail</a>
                                     <a href="{{ route('packages.edit', $package) }}" class="text-gray-600 hover:text-gray-900 font-medium">Edit</a>
                                     <form action="{{ route('packages.destroy', $package) }}" method="POST" class="inline" onsubmit="return confirm('Yakin hapus paket ini?')">
                                         @csrf

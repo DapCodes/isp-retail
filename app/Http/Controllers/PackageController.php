@@ -34,6 +34,13 @@ class PackageController extends Controller
         return redirect()->route('packages.index')->with('success', 'Paket berhasil ditambahkan.');
     }
 
+    public function show(InternetPackage $package)
+    {
+        $package->loadCount('services');
+
+        return view('packages.show', compact('package'));
+    }
+
     public function edit(InternetPackage $package)
     {
         return view('packages.edit', compact('package'));
