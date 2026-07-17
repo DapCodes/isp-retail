@@ -10,6 +10,7 @@ class Radpostauth extends Model
     protected $table = 'radpostauth';
 
     const UPDATED_AT = null;
+
     const CREATED_AT = 'authdate';
 
     protected $fillable = [

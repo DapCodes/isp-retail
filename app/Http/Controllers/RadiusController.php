@@ -3,12 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\CustomerService;
+use App\Models\InternetPackage;
 use App\Models\Radacct;
-use App\Models\Radpostauth;
 use App\Models\Radgroupcheck;
 use App\Models\Radgroupreply;
-use App\Models\InternetPackage;
-use Illuminate\Http\Request;
+use App\Models\Radpostauth;
 
 class RadiusController extends Controller
 {
@@ -18,7 +17,7 @@ class RadiusController extends Controller
         $accounts = CustomerService::with(['customer', 'package'])
             ->leftJoin('radcheck', function ($join) {
                 $join->on('customer_services.username', '=', 'radcheck.username')
-                     ->where('radcheck.attribute', '=', 'Cleartext-Password');
+                    ->where('radcheck.attribute', '=', 'Cleartext-Password');
             })
             ->select('customer_services.*', 'radcheck.value as radius_password')
             ->latest('customer_services.created_at')
@@ -45,7 +44,7 @@ class RadiusController extends Controller
             'acctterminatecause' => 'Admin-Reset',
         ]);
 
-        return redirect()->back()->with('success', 'Sesi PPPoE untuk user "' . $radacct->username . '" berhasil diputus.');
+        return redirect()->back()->with('success', 'Sesi PPPoE untuk user "'.$radacct->username.'" berhasil diputus.');
     }
 
     public function logs()

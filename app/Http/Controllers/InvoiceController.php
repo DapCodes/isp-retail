@@ -89,16 +89,13 @@ class InvoiceController extends Controller
                         $fraudStatus = $statusResponse->fraud_status ?? null;
 
                         $status = match (true) {
-                            in_array($transactionStatus, ['settlement', 'capture']) && $fraudStatus !== 'deny'
-                                => 'success',
-                            $transactionStatus === 'pending'
-                                => 'pending',
-                            default
-                                => 'failed',
+                            in_array($transactionStatus, ['settlement', 'capture']) && $fraudStatus !== 'deny' => 'success',
+                            $transactionStatus === 'pending' => 'pending',
+                            default => 'failed',
                         };
 
                         if ($status !== 'pending') {
-                            DB::transaction(function () use ($invoice, $pendingPayment, $status, $statusResponse) {
+                            DB::transaction(function () use ($pendingPayment, $status, $statusResponse) {
                                 $pendingPayment->update([
                                     'status' => $status,
                                     'transaction_id' => $statusResponse->transaction_id ?? $pendingPayment->transaction_id,
@@ -116,7 +113,7 @@ class InvoiceController extends Controller
                         }
                     }
                 } catch (\Throwable $e) {
-                    Log::warning('[InvoiceController] Failed to auto-check Midtrans status: ' . $e->getMessage());
+                    Log::warning('[InvoiceController] Failed to auto-check Midtrans status: '.$e->getMessage());
                 }
             }
         }

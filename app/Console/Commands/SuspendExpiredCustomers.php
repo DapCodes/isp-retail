@@ -40,9 +40,9 @@ class SuspendExpiredCustomers extends Command
     public function handle(): int
     {
         $isDryRun = $this->option('dry-run');
-        $today    = Carbon::today();
+        $today = Carbon::today();
 
-        $this->info('[' . now()->toDateTimeString() . '] Running billing:suspend-expired' . ($isDryRun ? ' (DRY RUN)' : ''));
+        $this->info('['.now()->toDateTimeString().'] Running billing:suspend-expired'.($isDryRun ? ' (DRY RUN)' : ''));
 
         // Find all active services that are past their due_date
         $expiredServices = CustomerService::with(['customer', 'package'])
@@ -52,6 +52,7 @@ class SuspendExpiredCustomers extends Command
 
         if ($expiredServices->isEmpty()) {
             $this->info('No expired active services found. Nothing to suspend.');
+
             return Command::SUCCESS;
         }
 
@@ -72,6 +73,7 @@ class SuspendExpiredCustomers extends Command
             if (! $hasUnpaidInvoice) {
                 // Service is past due but invoice is paid — skip (probably data entry issue)
                 $this->line("  SKIP  [{$service->username}] No unpaid invoice found for customer #{$customer->id}.");
+
                 continue;
             }
 
@@ -100,15 +102,15 @@ class SuspendExpiredCustomers extends Command
 
                 $suspended++;
                 Log::info('[SuspendExpiredCustomers] Suspended service', [
-                    'username'    => $service->username,
+                    'username' => $service->username,
                     'customer_id' => $customer->id,
-                    'due_date'    => $service->due_date,
+                    'due_date' => $service->due_date,
                 ]);
             }
         }
 
         $this->info(
-            ($isDryRun ? '[DRY RUN] Would suspend' : 'Suspended') .
+            ($isDryRun ? '[DRY RUN] Would suspend' : 'Suspended').
             " {$suspended} service(s)."
         );
 

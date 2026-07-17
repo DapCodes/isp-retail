@@ -5,12 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Models\CustomerService;
 use App\Models\InternetPackage;
+use App\Models\Radacct;
 use App\Models\Radcheck;
 use App\Models\Radreply;
 use App\Models\Radusergroup;
-use App\Models\Radacct;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class CustomerServiceController extends Controller
@@ -61,7 +60,7 @@ class CustomerServiceController extends Controller
                         'username' => $service->username,
                         'attribute' => 'Mikrotik-Rate-Limit',
                         'op' => '=',
-                        'value' => $package->download_speed . 'M/' . $package->upload_speed . 'M',
+                        'value' => $package->download_speed.'M/'.$package->upload_speed.'M',
                     ]);
 
                     if ($package->radius_profile) {
@@ -91,7 +90,7 @@ class CustomerServiceController extends Controller
         $validated = $request->validate([
             'customer_id' => 'required|exists:customers,id',
             'package_id' => 'required|exists:internet_packages,id',
-            'username' => 'required|string|max:255|unique:customer_services,username,' . $service->id,
+            'username' => 'required|string|max:255|unique:customer_services,username,'.$service->id,
             'password' => 'required|string|min:4|max:255',
             'service_status' => 'required|in:active,suspended,terminated',
             'start_date' => 'required|date',
@@ -123,7 +122,7 @@ class CustomerServiceController extends Controller
                         'username' => $service->username,
                         'attribute' => 'Mikrotik-Rate-Limit',
                         'op' => '=',
-                        'value' => $package->download_speed . 'M/' . $package->upload_speed . 'M',
+                        'value' => $package->download_speed.'M/'.$package->upload_speed.'M',
                     ]);
 
                     if ($package->radius_profile) {

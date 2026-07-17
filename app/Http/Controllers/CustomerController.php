@@ -3,13 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
-use App\Models\CustomerService;
+use App\Models\Payment;
+use App\Models\Radacct;
 use App\Models\Radcheck;
 use App\Models\Radreply;
 use App\Models\Radusergroup;
-use App\Models\Radacct;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class CustomerController extends Controller
@@ -45,13 +44,13 @@ class CustomerController extends Controller
     public function show(Customer $customer)
     {
         // Load relationships
-        $customer->load(['services.package', 'invoices' => function($q) {
+        $customer->load(['services.package', 'invoices' => function ($q) {
             $q->latest();
         }]);
 
         // Get all invoice IDs to load payments
         $invoiceIds = $customer->invoices->pluck('id');
-        $payments = \App\Models\Payment::whereIn('invoice_id', $invoiceIds)->latest('paid_at')->get();
+        $payments = Payment::whereIn('invoice_id', $invoiceIds)->latest('paid_at')->get();
 
         // Get online sessions matching customer service usernames
         $usernames = $customer->services->pluck('username');
@@ -140,7 +139,7 @@ class CustomerController extends Controller
 
                 // Sync with FreeRADIUS
                 $package = $service->package;
-                
+
                 // Clear old FreeRADIUS entries to avoid duplicates
                 Radcheck::where('username', $service->username)->delete();
                 Radreply::where('username', $service->username)->delete();
@@ -160,7 +159,7 @@ class CustomerController extends Controller
                         'username' => $service->username,
                         'attribute' => 'Mikrotik-Rate-Limit',
                         'op' => '=',
-                        'value' => $package->download_speed . 'M/' . $package->upload_speed . 'M',
+                        'value' => $package->download_speed.'M/'.$package->upload_speed.'M',
                     ]);
 
                     // Map service user to package group profile
@@ -175,7 +174,7 @@ class CustomerController extends Controller
             }
         });
 
-        return redirect()->back()->with('success', 'Pelanggan "' . $customer->name . '" berhasil diaktivasi.');
+        return redirect()->back()->with('success', 'Pelanggan "'.$customer->name.'" berhasil diaktivasi.');
     }
 
     public function suspendAction(Request $request, Customer $customer)
@@ -203,7 +202,7 @@ class CustomerController extends Controller
             }
         });
 
-        return redirect()->back()->with('success', 'Pelanggan "' . $customer->name . '" berhasil ditangguhkan (Suspended).');
+        return redirect()->back()->with('success', 'Pelanggan "'.$customer->name.'" berhasil ditangguhkan (Suspended).');
     }
 
     public function terminateAction(Request $request, Customer $customer)
@@ -231,6 +230,6 @@ class CustomerController extends Controller
             }
         });
 
-        return redirect()->back()->with('success', 'Pelanggan "' . $customer->name . '" berhasil diterminasi (Terminated).');
+        return redirect()->back()->with('success', 'Pelanggan "'.$customer->name.'" berhasil diterminasi (Terminated).');
     }
 }

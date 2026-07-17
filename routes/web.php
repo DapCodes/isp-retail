@@ -17,7 +17,6 @@ use Illuminate\Support\Facades\Route;
 // Midtrans server-to-server callback (no auth, exempt from CSRF via bootstrap/app.php)
 Route::post('/midtrans/callback', [MidtransController::class, 'callback'])->name('midtrans.callback');
 
-
 Route::get('/', function () {
     return redirect()->route('login');
 });

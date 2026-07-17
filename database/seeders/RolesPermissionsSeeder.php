@@ -2,16 +2,18 @@
 
 namespace Database\Seeders;
 
+use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RolesPermissionsSeeder extends Seeder
 {
     public function run(): void
     {
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         $permissions = [
             'customers.view', 'customers.manage',
@@ -69,7 +71,7 @@ class RolesPermissionsSeeder extends Seeder
         $this->assignRoleByEmail('customer@ispbilling.test', 'customer');
 
         $customerUser = User::where('email', 'customer@ispbilling.test')->first();
-        $unlinkedCustomer = \App\Models\Customer::whereNull('user_id')->first();
+        $unlinkedCustomer = Customer::whereNull('user_id')->first();
 
         if ($customerUser && $unlinkedCustomer) {
             $unlinkedCustomer->update(['user_id' => $customerUser->id]);

@@ -33,29 +33,29 @@ class MidtransController extends Controller
 
         $customer = $invoice->customer;
 
-        $orderId = $invoice->invoice_number . '-' . time();
+        $orderId = $invoice->invoice_number.'-'.time();
 
         $params = [
             'transaction_details' => [
-                'order_id'     => $orderId,
+                'order_id' => $orderId,
                 'gross_amount' => (int) $invoice->amount,
             ],
             'customer_details' => [
                 'first_name' => $customer->name ?? 'Pelanggan',
-                'email'      => $customer->email ?? 'noreply@isp.local',
-                'phone'      => $customer->phone ?? '',
+                'email' => $customer->email ?? 'noreply@isp.local',
+                'phone' => $customer->phone ?? '',
             ],
             'item_details' => [
                 [
-                    'id'       => $invoice->id,
-                    'price'    => (int) $invoice->amount,
+                    'id' => $invoice->id,
+                    'price' => (int) $invoice->amount,
                     'quantity' => 1,
-                    'name'     => 'Tagihan ' . $invoice->billing_period,
+                    'name' => 'Tagihan '.$invoice->billing_period,
                 ],
             ],
             'callbacks' => [
-                'finish'  => route('invoices.show', $invoice->id),
-                'error'   => route('invoices.show', $invoice->id),
+                'finish' => route('invoices.show', $invoice->id),
+                'error' => route('invoices.show', $invoice->id),
                 'pending' => route('invoices.show', $invoice->id),
             ],
         ];
@@ -67,24 +67,24 @@ class MidtransController extends Controller
             // Create or update a pending payment record
             $payment = Payment::updateOrCreate(
                 [
-                    'invoice_id'      => $invoice->id,
+                    'invoice_id' => $invoice->id,
                     'payment_gateway' => 'midtrans',
-                    'status'          => 'pending',
+                    'status' => 'pending',
                 ],
                 [
-                    'amount'         => $invoice->amount,
+                    'amount' => $invoice->amount,
                     'transaction_id' => $orderId, // Store the custom order_id temporarily to allow checking status later
                 ]
             );
 
             return response()->json([
                 'redirect_url' => $redirectUrl,
-                'payment_id'   => $payment->id,
+                'payment_id' => $payment->id,
             ]);
         } catch (\Throwable $e) {
-            Log::error('[Midtrans] createTransaction error: ' . $e->getMessage());
+            Log::error('[Midtrans] createTransaction error: '.$e->getMessage());
 
-            return response()->json(['error' => 'Gagal membuat transaksi: ' . $e->getMessage()], 500);
+            return response()->json(['error' => 'Gagal membuat transaksi: '.$e->getMessage()], 500);
         }
     }
 
@@ -100,26 +100,23 @@ class MidtransController extends Controller
     public function callback(Request $request)
     {
         try {
-            $notification = new Notification();
+            $notification = new Notification;
 
             $transactionStatus = $notification->transaction_status;
-            $orderId           = $notification->order_id;
-            $fraudStatus       = $notification->fraud_status ?? null;
+            $orderId = $notification->order_id;
+            $fraudStatus = $notification->fraud_status ?? null;
 
             Log::info('[Midtrans] Callback received', [
-                'order_id'           => $orderId,
+                'order_id' => $orderId,
                 'transaction_status' => $transactionStatus,
-                'fraud_status'       => $fraudStatus,
+                'fraud_status' => $fraudStatus,
             ]);
 
             // Map Midtrans status → internal status
             $status = match (true) {
-                in_array($transactionStatus, ['settlement', 'capture']) && $fraudStatus !== 'deny'
-                    => 'success',
-                $transactionStatus === 'pending'
-                    => 'pending',
-                default
-                    => 'failed',
+                in_array($transactionStatus, ['settlement', 'capture']) && $fraudStatus !== 'deny' => 'success',
+                $transactionStatus === 'pending' => 'pending',
+                default => 'failed',
             };
 
             // order_id is "INV-XXXX-timestamp"; extract invoice_number prefix
@@ -130,7 +127,8 @@ class MidtransController extends Controller
             $invoice = Invoice::where('invoice_number', $invoiceNumber)->first();
 
             if (! $invoice) {
-                Log::warning('[Midtrans] Invoice not found for order_id: ' . $orderId);
+                Log::warning('[Midtrans] Invoice not found for order_id: '.$orderId);
+
                 return response()->json(['status' => 'ok']);
             }
 
@@ -143,18 +141,18 @@ class MidtransController extends Controller
             if ($payment) {
                 $payment->update([
                     'transaction_id' => $notification->transaction_id ?? null,
-                    'status'         => $status,
-                    'paid_at'        => $status === 'success' ? now() : null,
+                    'status' => $status,
+                    'paid_at' => $status === 'success' ? now() : null,
                 ]);
             } else {
                 // Create payment record if missing (e.g. direct callback without prior createTransaction call)
                 $payment = Payment::create([
-                    'invoice_id'     => $invoice->id,
-                    'payment_gateway'=> 'midtrans',
+                    'invoice_id' => $invoice->id,
+                    'payment_gateway' => 'midtrans',
                     'transaction_id' => $notification->transaction_id ?? null,
-                    'amount'         => $invoice->amount,
-                    'status'         => $status,
-                    'paid_at'        => $status === 'success' ? now() : null,
+                    'amount' => $invoice->amount,
+                    'status' => $status,
+                    'paid_at' => $status === 'success' ? now() : null,
                 ]);
             }
 
@@ -164,7 +162,7 @@ class MidtransController extends Controller
             }
 
         } catch (\Throwable $e) {
-            Log::error('[Midtrans] Callback error: ' . $e->getMessage(), [
+            Log::error('[Midtrans] Callback error: '.$e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
             ]);
         }
@@ -177,10 +175,10 @@ class MidtransController extends Controller
 
     private function configureMidtrans(): void
     {
-        MidtransConfig::$serverKey    = config('midtrans.server_key');
+        MidtransConfig::$serverKey = config('midtrans.server_key');
         MidtransConfig::$isProduction = config('midtrans.is_production');
-        MidtransConfig::$isSanitized  = true;
-        MidtransConfig::$is3ds        = true;
+        MidtransConfig::$isSanitized = true;
+        MidtransConfig::$is3ds = true;
     }
 
     /**

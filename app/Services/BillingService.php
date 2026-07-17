@@ -31,7 +31,8 @@ class BillingService
         $invoice = $payment->invoice;
 
         if (! $invoice) {
-            Log::warning('[BillingService] Payment #' . $payment->id . ' has no linked invoice.');
+            Log::warning('[BillingService] Payment #'.$payment->id.' has no linked invoice.');
+
             return;
         }
 
@@ -61,7 +62,7 @@ class BillingService
 
                 $service->update([
                     'service_status' => 'active',
-                    'due_date'       => $newDue->toDateString(),
+                    'due_date' => $newDue->toDateString(),
                 ]);
 
                 // 4. Sync FreeRADIUS credentials (restore radcheck, radreply, radusergroup)
@@ -88,27 +89,27 @@ class BillingService
 
         // Cleartext-Password check
         Radcheck::create([
-            'username'  => $service->username,
+            'username' => $service->username,
             'attribute' => 'Cleartext-Password',
-            'op'        => '==',
-            'value'     => $service->password,
+            'op' => '==',
+            'value' => $service->password,
         ]);
 
         if ($package) {
             // Speed rate-limit reply
             Radreply::create([
-                'username'  => $service->username,
+                'username' => $service->username,
                 'attribute' => 'Mikrotik-Rate-Limit',
-                'op'        => '=',
-                'value'     => $package->download_speed . 'M/' . $package->upload_speed . 'M',
+                'op' => '=',
+                'value' => $package->download_speed.'M/'.$package->upload_speed.'M',
             ]);
 
             // Group membership for profile
             if ($package->radius_profile) {
                 Radusergroup::create([
-                    'username'  => $service->username,
+                    'username' => $service->username,
                     'groupname' => $package->radius_profile,
-                    'priority'  => 1,
+                    'priority' => 1,
                 ]);
             }
         }
@@ -133,7 +134,7 @@ class BillingService
         Radacct::where('username', $service->username)
             ->whereNull('acctstoptime')
             ->update([
-                'acctstoptime'       => now(),
+                'acctstoptime' => now(),
                 'acctterminatecause' => $cause,
             ]);
     }
